@@ -1,0 +1,4 @@
+.datepicker {
+    z-index: 1050 !important; /* Adjust as necessary */
+    position: absolute; /* Optional: if needed */
+}

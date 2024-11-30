@@ -1,0 +1,259 @@
+@import 'https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap';
+* {
+  box-sizing:border-box;
+  
+}
+
+/* Slideshow container */
+.slideshow-container {
+  max-width: auto;
+  position: relative;
+  
+}
+
+.one:hover,.two:hover{
+  color: black;
+  opacity: 20%;
+}
+/* .two{
+ margin-left: 10%;
+} */
+
+.two , .one {
+  width: 45%; 
+  border: transparent;
+  margin: -2px;/* adjust the width as needed */
+  /* margin: 10px; add some margin around the images */
+}
+
+@media screen and (min-width:1318px) {
+  /* .two,.one{
+    display: inline-block;
+    width: 45%;
+  } */
+}
+
+.mySlides {
+  display: none;
+  
+}
+
+
+
+/* Next & previous buttons */
+.prev, .next {
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  width: auto;
+  margin-top: -22px;
+  padding: 16px;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  transition: 0.6s ease;
+  border-radius: 0 3px 3px 0;
+  user-select: none;
+}
+
+/* Position the "next button" to the right */
+.next {
+  right: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+/* On hover, add a black background color with a little bit see-through */
+/* .prev:hover, .next:hover {
+  background-color: rgba(0,0,0,0.8);
+} */
+
+/* Caption text */
+.text {
+  color: #f2f2f2;
+  font-size: 15px;
+  padding: 8px 12px;
+  position: absolute;
+  bottom: 8px;
+  
+  
+}
+
+/* Number text (1/3 etc) */
+.numbertext {
+  font-family: Nunito;
+  color: black;
+  font-size: 30px;
+  padding: 8px 12px;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  text-align: center;
+}
+
+/* The dots/bullets/indicators */
+.dot {
+  cursor: pointer;
+  height: 15px;
+  width: 15px;
+  margin: 0 2px;
+  background-color: #bbb;
+  border-radius: 50%;
+  display: inline-block;
+  transition: background-color 0.6s ease;
+}
+
+.active, .dot:hover {
+  background-color: #03a561;
+}
+
+.court-bookings-header {
+  text-align: right;
+  margin-left: 900px; /* adjust the margin to your liking */
+  margin-top: 310px;
+  rotate: 90deg ;
+  position: absolute;
+  transform: translate(-50%, -50%);
+
+}
+
+/* Fading animation */
+.fade {
+  animation-name: fade;
+  animation-duration: 1.5s;
+}
+
+@keyframes fade {
+  from {opacity: .4}
+  to {opacity: 1}
+}
+.top-left {
+  rotate: 90deg ;
+  position: absolute;
+  top: 35%;
+  left: 20%;
+  transform: translate(-50%, 75%);
+  color: white;
+  font-size: 1.3vw;
+  text-align: center;
+}
+.top-right {
+  rotate: 90deg ;
+  position: absolute;
+  top: 35%;
+  left: 70%;
+  transform: translate(-50%, 75%);
+  color: white;
+  font-size: 1.3vw;
+  text-align: center;
+}
+.bottom-left {
+  rotate: 90deg ;
+  position: absolute;
+  top: 78%;
+  left: 20%;
+  transform: translate(-50%, 130%);
+  color: white;
+  font-size: 1.3vw;
+  text-align: center;
+}
+.bottom-right {
+  rotate: 90deg ;
+  position: absolute;
+  top: 78%;
+  left: 70%;
+  transform: translate(-50%, 130%);
+  color: white;
+  font-size: 1.3vw;
+  text-align: center;
+}
+.court-item {
+  position: relative;
+  display: none;
+  float: left;
+  width: 100%;
+  margin-right: -100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: transform 0.6s ease-in-out;
+}
+
+.no-hover {
+  pointer-events: none;
+}
+
+.no-hover img {
+  opacity: 1;
+}
+
+.no-hover img:hover {
+  opacity: 1;
+}
+
+.active, .dot:hover {
+  background-color: #03a561;
+}
+
+.no-hover.active, .no-hover.dot:hover {
+  background-color: inherit;
+}
+
+@media screen and (max-width:1318px){
+  .court-item {
+    position: relative;
+    display: none;
+    float: left;
+    /* width: 100%; */
+    margin-right: -7%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transition: transform 0.6s ease-in-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .court-item {
+    transition: none;
+  }
+}
+
+
+/* .court-item.active,
+.court-item-next,
+.court-item-prev {
+  display: block;
+} */
+
+/* rtl:begin:ignore */
+/* .court-item-next:not(.court-item-start),
+.active.court-item-end {
+  transform: translateX(100%);
+}
+
+.court-item-prev:not(.court-item-end),
+.active.court-item-start {
+  transform: translateX(-100%);
+} */
+
+/* rtl:end:ignore */
+/* .carousel-fade .court-item {
+  opacity: 0;
+  transition-property: opacity;
+  transform: none;
+}
+.carousel-fade .court-item.active,
+.carousel-fade .court-item-next.court-item-start,
+.carousel-fade .court-item-prev.court-item-end {
+  z-index: 1;
+  opacity: 1;
+}
+.carousel-fade .active.court-item-start,
+.carousel-fade .active.court-item-end {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0s 0.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel-fade .active.court-item-start,
+.carousel-fade .active.court-item-end {
+    transition: none;
+  }
+} */
