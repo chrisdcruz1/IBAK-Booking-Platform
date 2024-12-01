@@ -93,7 +93,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'ibak',
-        'USER': 'chris',
+        'USER': 'postgres',
         'PASSWORD': 'chris@2003',
         'HOST': 'localhost'
     }
