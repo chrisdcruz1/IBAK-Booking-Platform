@@ -1,0 +1,24 @@
+# Virtual environment
+env/
+
+# Python bytecode files
+*.pyc
+__pycache__/
+
+# Django files
+*.log
+*.pot
+*.pyc
+
+# Static and media files
+staticfiles/
+media/
+
+# IDE/Editor settings
+.vscode/
+.idea/
+*.swp
+
+# System files
+.DS_Store
+Thumbs.db

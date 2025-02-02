@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!--=== Coding by CodingLab | www.codinglabweb.com === -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!----======== CSS ======== -->
+    <link rel="stylesheet" href="/static/registration-assets/style.css">
+     
+    <!----===== Iconscout CSS ===== -->
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+
+    <title>Responsive Regisration Form </title> 
+</head>
+<body>
+    <div class="container">
+        <header>Registration</header>
+        <form action="{% url 'registration' membership_type %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form first">
+                <div class="details personal">
+                    <span class="title">Personal Details</span>
+
+                    <div class="fields">
+                        <div class="input-field">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" placeholder="Enter your first name" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" placeholder="Enter your last name" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Nationality</label>
+                            <select name="nationality" required>
+                                <option disabled selected>Select nationality</option>
+                                {% for choice in NATIONALITY_CHOICES %}
+                                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Area</label>
+                            <select name="area" required>
+                                <option disabled selected>Select area</option>
+                                {% for choice in AREA_CHOICES %}
+                                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Gender</label>
+                            <select name="gender" required>
+                                <option disabled selected>Select gender</option>
+                                {% for choice in GENDER_CHOICES %}
+                                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Date Of Birth</label>
+                            <input type="date" name="dob" placeholder="Enter your DOB" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Address</label>
+                            <input type="text" name="address" placeholder="Enter your address" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Blood Group</label>
+                            <select name="blood_group" required>
+                                <option disabled selected>Select blood group</option>
+                                {% for choice in BLOOD_CHOICES %}
+                                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Occupation</label>
+                            <input type="text" name="occupation" placeholder="Enter your occupation" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details ID">
+                    <span class="title">Identification Details</span>
+
+                    <div class="fields">
+                        <div class="input-field">
+                            <label>Civil ID</label>
+                            <input type="text" name="civil_id_number" placeholder="Enter civil ID" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Passport ID</label>
+                            <input type="text" name="passport_number" placeholder="Enter passport ID" required>
+                        </div>
+                    </div>
+
+                    <button class="nextBtn">
+                        <span class="btnText">Next</span>
+                        <i class="uil uil-navigator"></i>
+                    </button>
+                </div> 
+            </div>
+
+            <div class="form second">
+                <div class="details address">
+                    <span class="title">Upload Identification</span>
+
+                    <div class="fields">
+                        <div class="input-field">
+                            <label>Profile Picture</label>
+                            <input type="file" name="profile_pic" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Civil ID Picture</label>
+                            <input type="file" name="civil_id" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Passport Picture</label>
+                            <input type="file" name="passport" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details address">
+                    <span class="title">Upload Identification</span>
+
+                    <div class="fields">
+                        <div class="input-field">
+                            <label>Email Primary</label>
+                            <input type="text" name="email_primary" placeholder="Enter your email" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Email Alternate</label>
+                            <input type="text" name="email_alternate" placeholder="Enter alternate email" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Mobile Number</label>
+                            <input type="number" name="mobile_number" placeholder="Enter your mobile number" required>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Mobile Number Alternate</label>
+                            <input type="number" name="mobile_number_alternate" placeholder="Enter your alternate mobile number" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details package">
+                    <span class="title">Membership Package</span>
+
+                    <div class="fields">
+                        <div class="input-field">
+                            <label>Payment Period</label>
+                            <select name="payment_period" required>
+                                <option disabled selected>Select membership type</option>
+                                {% for choice in PERIOD_CHOICES %}
+                                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-field">
+                            <label>Frequency</label>
+                            <select name="frequency" required>
+                                <option disabled selected>Select period</option>
+                                {% for choice in FREQUENCY_CHOICES %}
+                                    <option value="{{ choice.0 }}">{{ choice.1 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="submit">
+                    <span class="btnText">Submit</span>
+                    <i class="uil uil-navigator"></i>
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+    <script src="/static/registration-assets/script.js"></script>
+</body>
+</html>
