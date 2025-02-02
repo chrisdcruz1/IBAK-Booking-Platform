@@ -22,7 +22,6 @@ class CourtNumber1(models.Model):
         # verbose_name = "Court Number 1"
         verbose_name_plural = "Court Number 1"
 
-    
 class CourtNumber2(models.Model):
 
     time_slot = models.CharField(max_length=255, choices=SLOT_CHOICES, null=True)

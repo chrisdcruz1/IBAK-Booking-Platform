@@ -1,9 +1,10 @@
 from django.db import models
 from memberships.models import Associate
+from django.core.exceptions import ValidationError
 from registration.models import Member
+from datetime import datetime, timedelta
 
 # Create your models here.
-
 class CourtBooking(models.Model):
     COURT_CHOICES = [
         ('1', '1'),
@@ -23,7 +24,7 @@ class CourtBooking(models.Model):
         ('Bottom-left', 'Bottom-left'),
         ('Bottom-right', 'Bottom-right'),
     ]
-    
+
     STATUS_CHOICES = [
         ('Active', 'Active'),
         ('Expired', 'Expired'),
@@ -39,7 +40,6 @@ class CourtBooking(models.Model):
         ('9:00 PM - 10:00 PM', '9:00 PM - 10:00 PM'),
     ]
 
-    # membership_type = models.CharField(max_length=255, choices=MEMBERSHIP_CHOICES, null=True)
     parent = models.ForeignKey(Member, on_delete=models.CASCADE, null=True, blank=True)
     associate = models.ForeignKey(Associate, on_delete=models.CASCADE, null=True, blank=True)
     booking_date = models.CharField(max_length=20)
@@ -65,60 +65,24 @@ class CourtBooking(models.Model):
         else:
             return "No name selected"
         
+    def check_existing_booking(self):
+        booking_date = datetime.strptime(self.booking_date, '%d-%m-%Y')
+        previous_date = booking_date - timedelta(days=1)
+        
+        if self.parent:
+            return CourtBooking.objects.filter(
+                parent=self.parent, 
+                booking_date__in=[self.booking_date, previous_date.strftime('%d-%m-%Y')]
+            ).exists()
+        elif self.associate:
+            return CourtBooking.objects.filter(
+                associate=self.associate, 
+                booking_date__in=[self.booking_date, previous_date.strftime('%d-%m-%Y')]
+            ).exists()
+        return False
+
     class Meta:
         unique_together = ('court_number', 'time_slot', 'booking_date', 'side')
-        
-# class Setting(models.Model):
 
-#     GRADE_CHOICES = [
-#         ('Lower Intermediate', 'Lower Intermediate'),
-#         ('Intermediate', 'Intermediate'),
-#         ('Advance', 'Advance'),
-#         ('Professional', 'Professional'),
-#     ]
-
-#     grade = models.CharField(max_length=50, choices=GRADE_CHOICES)
-#     membership_types = models.ManyToManyField('MembershipType')
-#     court_numbers = models.ManyToManyField('CourtNumber')
-
-#     def __str__(self):
-#         return f"{self.grade}"
-
-#     def get_court_numbers(self):
-#         return ', '.join(map(str, self.court_numbers.all()))
-
-#     def get_membership_types(self):
-#         return ', '.join(map(str, self.membership_types.all()))
-    
-#     def get_accessible_courts(self, grade, membership_type):
-#         if self.grade == grade and membership_type in [mt.name for mt in self.membership_types.all()]:
-#             return self.court_numbers.all()
-#         else:
-#             return CourtNumber.objects.none()
-        
-#     def get_accessible_courts_ids(self, grade, membership_type):
-#         accessible_courts = self.get_accessible_courts(grade, membership_type)
-#         return [court.number for court in accessible_courts]
-
-# class MembershipType(models.Model):
-#     MEMBERSHIP_CHOICES = [
-#         ('Patron', 'Patron'),
-#         ('Premium', 'Premium'),
-#         ('Premium Plus', 'Premium Plus'),
-#         ('Guest', 'Guest'),
-#         ('Associate', 'Associate'),
-#         ('Sponsor', 'Sponsor'),
-#     ]
-#     name = models.CharField(max_length=100, choices=MEMBERSHIP_CHOICES)
-
-#     def __str__(self):
-#         return self.name
-    
-# class CourtNumber(models.Model):
-#     number = models.IntegerField(unique=True)
-#     blocked_dates = models.JSONField(null=True, blank=True)
-
-#     def __str__(self):
-#         return f"Court Number: {self.number}"
 
 
