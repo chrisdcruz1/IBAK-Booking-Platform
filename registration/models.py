@@ -3,7 +3,8 @@ from datetime import date
 from datetime import datetime
 from django.db.models.manager import Manager
 from calendar import monthrange
-
+import random
+import string
 # Create your models here.
     
 class Registration(models.Model):
@@ -396,11 +397,25 @@ class Registration(models.Model):
     date_created = models.DateField(default=date.today)
     approve = models.BooleanField(default=False)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)
-    grade = models.CharField(max_length=50, choices=GRADE_CHOICES, blank=True)
+    grade = models.CharField(max_length=50, choices=GRADE_CHOICES, default='lower intermediate')
     expiry = models.CharField(max_length=50, null=True)
     frequency = models.CharField(max_length=50, choices=FREQUENCY_CHOICES, blank=True)
-    username = models.CharField(max_length=50, blank=True)
+    username = models.CharField(max_length=50, unique=True)
     password = models.CharField(max_length=50, blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.username:
+            self.username = self.generate_random_username()
+        if not self.password:
+            self.password = self.generate_random_password()
+        super().save(*args, **kwargs)
+
+    def generate_random_username(self):
+        random_string = '@'+''.join(random.choices(string.ascii_letters + string.digits, k=5))
+        return f"{self.first_name.lower()}{random_string}"
+
+    def generate_random_password(self):
+        return ''.join(random.choices(string.ascii_letters + string.digits, k=12))
 
     def name(self):
         return f"{self.first_name} {self.last_name}"

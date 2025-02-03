@@ -12,7 +12,7 @@ class RegistrationAdmin(admin.ModelAdmin):
     actions = ['approve_registration']
     fieldsets = (
         ('Personal Information', {
-            'fields': ('first_name', 'last_name', 'nationality', 'area', 'gender', 'dob', 'address', 'profile_pic', 'passport', 'civil_id')
+            'fields': ('first_name', 'last_name', 'nationality', 'area', 'gender', 'dob', 'occupation', 'address', 'profile_pic', 'passport', 'civil_id')
         }),
         ('Identification Information', {
             'fields': ('civil_id_number', 'passport_number', 'email_primary', 'email_alternate', 'mobile_number', 'mobile_number_alternate', 'whatsapp_number')
@@ -23,8 +23,8 @@ class RegistrationAdmin(admin.ModelAdmin):
         ('Payment Information', {
             'fields': ('payment_period',)
         }),
-        ('Other Information', {
-            'fields': ('occupation', 'membership_type', 'date_created', 'approve', 'username', 'password')
+        ('Approve Form', {
+            'fields': ('membership_type', 'date_created', 'username', 'password', 'approve')
         }),
     )
 

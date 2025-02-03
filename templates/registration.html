@@ -16,7 +16,7 @@
 </head>
 <body>
     <div class="container">
-        <header>Registration</header>
+        <header>Registration - {{membership_type}}</header>
         <form action="{% url 'registration' membership_type %}" method="post" enctype="multipart/form-data">
             {% csrf_token %}
             <div class="form first">
