@@ -62,35 +62,83 @@ def dashboard(request):
         membership_type = user.membership_type
         status = user.status
         grade = user.grade
-        return render(request, 'index.html', {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade})
+        info = {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade}
+        return render(request, 'index.html', info )
     else:
         return redirect('login')
 
 def membership_plans(request):
-    return render(request, "membership-plans.html")
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        associates = Associate.objects.filter(associated_to=user)
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        info = {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade}
+        return render(request, "membership-plans.html", info)
+    else:
+        return redirect('login')
 
 def my_associates(request):
     if 'user_id' in request.session:
         user_id = request.session['user_id']
         user = Registration.objects.get(id=user_id)
         associates = Associate.objects.filter(associated_to=user)
-        return render(request, "my-associates.html", {'associates': associates})
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        info = {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade, 'associates': associates}
+        return render(request, "my-associates.html", info)
     else:
         return redirect('login')
 
 def rentals(request):
-    return render(request, "court-rental2.html")
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        associates = Associate.objects.filter(associated_to=user)
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        info = {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade}
+        return render(request, "court-rental2.html", info)
+    else:
+        return redirect('login')
 
 def friends(request):
-    return render(request, "my-friends.html")
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        associates = Associate.objects.filter(associated_to=user)
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        info = {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade}
+        return render(request, "my-friends.html", info)
+    else:
+        return redirect('login')
 
 def bookings(request):
     if 'user_id' in request.session:
         user_id = request.session['user_id']
         user = Registration.objects.get(id=user_id)
         associates = Associate.objects.filter(associated_to=user)   
+        associate_count = associates.count()
         name = user.first_name + ' ' + user.last_name
-        return render(request, "court-bookings.html", {'user':user ,'name':name, 'associates': associates})
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        info = {'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade, 'associates': associates}
+        return render(request, "court-bookings.html", info)
     else:
         return redirect('login')
 
@@ -143,142 +191,168 @@ def validate_booking_time(booking_time, booking_date):
         raise ValidationError("Booking restrictions are not set.")
 
 def court_booking(request, booker_name):
-    try:
-        first_name, last_name = booker_name.split()
-        user = Registration.objects.get(first_name=first_name, last_name=last_name)
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        associates = Associate.objects.filter(associated_to=user)   
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
         membership_type = user.membership_type
+        status = user.status
         grade = user.grade
-    except:
+        print(Setting.objects.get(grade=grade, membership_types__name=membership_type))
+
         try:
             first_name, last_name = booker_name.split()
-            associate = Associate.objects.get(first_name=first_name, last_name=last_name)
-            membership_type = associate.associated_to.membership_type
-            grade = associate.grade
-        except Associate.DoesNotExist:
-            return HttpResponse("Error: booker_name is neither a user nor an associate", status=400)
+            user = Registration.objects.get(first_name=first_name, last_name=last_name)
+            membership_type = user.membership_type
+            grade = user.grade
+        except:
+            try:
+                first_name, last_name = booker_name.split()
+                associate = Associate.objects.get(first_name=first_name, last_name=last_name)
+                membership_type = associate.associated_to.membership_type
+                grade = associate.grade
+            except Associate.DoesNotExist:
+                return HttpResponse("Error: booker_name is neither a user nor an associate", status=400)
 
-    ist = pytz.timezone('Asia/Kolkata')
-    current_time = datetime.now(ist).time()
-    current_date = datetime.now(ist).date()
+        ist = pytz.timezone('Asia/Kolkata')
+        current_time = datetime.now(ist).time()
+        current_date = datetime.now(ist).date()
 
-    try:
-        validate_booking_time(current_time, current_date)
-    except ValidationError as e:
-        return HttpResponse(str(e), status=400)
-        
-    # info = CourtBooking.objects.all()
-    booking_date_choices = get_booking_date_choices()
-
-    court_sides = ['Top-left', 'Top-right', 'Bottom-left', 'Bottom-right']
-    courts = {}
-    for court_number in range(1, 10):
-        for side in court_sides:
-            courts[f'court{court_number}_{side.lower().replace("-", "")}'] = side
-
-    if request.method == 'POST':
-        form = CourtBookingForm(request.POST)
-        if form.is_valid():
-            time_slot = form.cleaned_data['time_slot']
-            booking_date = form.cleaned_data['booking_date']
-            court_booking = form.save(commit=False)
-
-            for court_number in range(1, 10):
-                for side in court_sides:
-                    try:
-                        booking = CourtBooking.objects.get(booking_date=booking_date, time_slot=time_slot, court_number=str(court_number), side=side)
-                        courts[f'court{court_number}_{side.lower().replace("-", "")}'] = booking.name
-                    except CourtBooking.DoesNotExist:
-                        courts[f'court{court_number}_{side.lower().replace("-", "")}'] = side
+        try:
+            validate_booking_time(current_time, current_date)
+        except ValidationError as e:
+            return HttpResponse(str(e), status=400)
             
-            action = request.POST.get('action')
+        # info = CourtBooking.objects.all()
+        booking_date_choices = get_booking_date_choices()
 
-            court_mapping = {}
-            for court_number in range(1, 10):
-                for side in court_sides:
-                    key = 'button_' + side.lower().replace("-", "") + '_' + str(court_number)
-                    court_mapping[key] = (str(court_number), side)
+        court_sides = ['Top-left', 'Top-right', 'Bottom-left', 'Bottom-right']
+        courts = {}
+        for court_number in range(1, 10):
+            for side in court_sides:
+                courts[f'court{court_number}_{side.lower().replace("-", "")}'] = side
 
-            if action in court_mapping:
-                court_number, side = court_mapping[action]
-                try:
-                    first_name, last_name = booker_name.split()
-                    user = Registration.objects.get(first_name=first_name, last_name=last_name)
-                    court_booking.parent = user
-                except Registration.DoesNotExist:
+        if request.method == 'POST':
+            form = CourtBookingForm(request.POST)
+            if form.is_valid():
+                time_slot = form.cleaned_data['time_slot']
+                booking_date = form.cleaned_data['booking_date']
+                court_booking = form.save(commit=False)
+
+                for court_number in range(1, 10):
+                    for side in court_sides:
+                        try:
+                            booking = CourtBooking.objects.get(booking_date=booking_date, time_slot=time_slot, court_number=str(court_number), side=side)
+                            courts[f'court{court_number}_{side.lower().replace("-", "")}'] = booking.name
+                        except CourtBooking.DoesNotExist:
+                            courts[f'court{court_number}_{side.lower().replace("-", "")}'] = side
+                
+                action = request.POST.get('action')
+
+                court_mapping = {}
+                for court_number in range(1, 10):
+                    for side in court_sides:
+                        key = 'button_' + side.lower().replace("-", "") + '_' + str(court_number)
+                        court_mapping[key] = (str(court_number), side)
+
+                if action in court_mapping:
+                    court_number, side = court_mapping[action]
                     try:
-                        associate = Associate.objects.get(first_name=first_name, last_name=last_name)
-                        court_booking.associate = associate
-                    except Associate.DoesNotExist:
-                        print("Error: booker_name is neither a user nor an associate")
-                        return HttpResponse("Error: booker_name is neither a user nor an associate", status=400)
+                        first_name, last_name = booker_name.split()
+                        user = Registration.objects.get(first_name=first_name, last_name=last_name)
+                        court_booking.parent = user
+                    except Registration.DoesNotExist:
+                        try:
+                            associate = Associate.objects.get(first_name=first_name, last_name=last_name)
+                            court_booking.associate = associate
+                        except Associate.DoesNotExist:
+                            print("Error: booker_name is neither a user nor an associate")
+                            return HttpResponse("Error: booker_name is neither a user nor an associate", status=400)
+                    
+                    court_booking.booking_date = booking_date
+                    court_booking.time_slot = time_slot
+                    court_booking.court_number = court_number
+                    court_booking.side = side
+
+                    if court_booking.check_existing_booking():
+                        return HttpResponse("User can only book once a day or on alternate days.", status=400)
+                    else:
+                        court_booking.save()
+                    
+                    if action.startswith('button_topleft_') or action.startswith(f'button_topright_') or action.startswith(f'button_bottomleft_') or action.startswith(f'button_bottomright_'):
+                        form.save()
+                    
+                    return redirect(bookings)
                 
-                court_booking.booking_date = booking_date
-                court_booking.time_slot = time_slot
-                court_booking.court_number = court_number
-                court_booking.side = side
+                setting = get_setting(grade, membership_type)
+                accessible_courts_ids = setting.get_accessible_courts_ids(grade, membership_type, booking_date, time_slot)
+                print("Accessible courts:", accessible_courts_ids)
 
-                if court_booking.check_existing_booking():
-                    return HttpResponse("User can only book once a day or on alternate days.", status=400)
-                else:
-                    court_booking.save()
-                
-                if action.startswith('button_topleft_') or action.startswith(f'button_topright_') or action.startswith(f'button_bottomleft_') or action.startswith(f'button_bottomright_'):
-                    form.save()
-                
-                return redirect(bookings)
-            
-            setting = get_setting(grade, membership_type)
-            accessible_courts_ids = setting.get_accessible_courts_ids(grade, membership_type, booking_date, time_slot)
-            print("Accessible courts:", accessible_courts_ids)
+                all_courts = [
+                    {'id': 1, 'topleft': courts['court1_topleft'], 'topright': courts['court1_topright'], 'bottomleft': courts['court1_bottomleft'], 'bottomright': courts['court1_bottomright']},
+                    {'id': 2, 'topleft': courts['court2_topleft'], 'topright': courts['court2_topright'], 'bottomleft': courts['court2_bottomleft'], 'bottomright': courts['court2_bottomright']},
+                    {'id': 3, 'topleft': courts['court3_topleft'], 'topright': courts['court3_topright'], 'bottomleft': courts['court3_bottomleft'], 'bottomright': courts['court3_bottomright']},
+                    {'id': 4, 'topleft': courts['court4_topleft'], 'topright': courts['court4_topright'], 'bottomleft': courts['court4_bottomleft'], 'bottomright': courts['court4_bottomright']},
+                    {'id': 5, 'topleft': courts['court5_topleft'], 'topright': courts['court5_topright'], 'bottomleft': courts['court5_bottomleft'], 'bottomright': courts['court5_bottomright']},
+                    {'id': 6, 'topleft': courts['court6_topleft'], 'topright': courts['court6_topright'], 'bottomleft': courts['court6_bottomleft'], 'bottomright': courts['court6_bottomright']},
+                    {'id': 7, 'topleft': courts['court7_topleft'], 'topright': courts['court7_topright'], 'bottomleft': courts['court7_bottomleft'], 'bottomright': courts['court7_bottomright']},
+                    {'id': 8, 'topleft': courts['court8_topleft'], 'topright': courts['court8_topright'], 'bottomleft': courts['court8_bottomleft'], 'bottomright': courts['court8_bottomright']},
+                    {'id': 9, 'topleft': courts['court9_topleft'], 'topright': courts['court9_topright'], 'bottomleft': courts['court9_bottomleft'], 'bottomright': courts['court9_bottomright']},
+                ]
 
-            all_courts = [
-                {'id': 1, 'topleft': courts['court1_topleft'], 'topright': courts['court1_topright'], 'bottomleft': courts['court1_bottomleft'], 'bottomright': courts['court1_bottomright']},
-                {'id': 2, 'topleft': courts['court2_topleft'], 'topright': courts['court2_topright'], 'bottomleft': courts['court2_bottomleft'], 'bottomright': courts['court2_bottomright']},
-                {'id': 3, 'topleft': courts['court3_topleft'], 'topright': courts['court3_topright'], 'bottomleft': courts['court3_bottomleft'], 'bottomright': courts['court3_bottomright']},
-                {'id': 4, 'topleft': courts['court4_topleft'], 'topright': courts['court4_topright'], 'bottomleft': courts['court4_bottomleft'], 'bottomright': courts['court4_bottomright']},
-                {'id': 5, 'topleft': courts['court5_topleft'], 'topright': courts['court5_topright'], 'bottomleft': courts['court5_bottomleft'], 'bottomright': courts['court5_bottomright']},
-                {'id': 6, 'topleft': courts['court6_topleft'], 'topright': courts['court6_topright'], 'bottomleft': courts['court6_bottomleft'], 'bottomright': courts['court6_bottomright']},
-                {'id': 7, 'topleft': courts['court7_topleft'], 'topright': courts['court7_topright'], 'bottomleft': courts['court7_bottomleft'], 'bottomright': courts['court7_bottomright']},
-                {'id': 8, 'topleft': courts['court8_topleft'], 'topright': courts['court8_topright'], 'bottomleft': courts['court8_bottomleft'], 'bottomright': courts['court8_bottomright']},
-                {'id': 9, 'topleft': courts['court9_topleft'], 'topright': courts['court9_topright'], 'bottomleft': courts['court9_bottomleft'], 'bottomright': courts['court9_bottomright']},
-            ]
+                courts = [court for court in all_courts if court['id'] in accessible_courts_ids]
 
-            courts = [court for court in all_courts if court['id'] in accessible_courts_ids]
-
-            return render(request, 'court.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts})
-
+                return render(request, 'court.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts, 
+                                                      'name': name, 'associate_count': associate_count, 'membership_type': membership_type, 'status': status})
+            else:
+                print("Form errors:", form.errors)
         else:
-            print("Form errors:", form.errors)
+            form = CourtBookingForm()
+
+        booking_date = request.GET.get('booking_date')
+        time_slot = request.GET.get('time_slot')
+        setting = get_setting(grade, membership_type)
+        accessible_courts_ids = setting.get_accessible_courts_ids(grade, membership_type, booking_date, time_slot)
+        print("Accessible courts:", accessible_courts_ids)
+
+        all_courts = [
+            {'id': 1, 'topleft': courts['court1_topleft'], 'topright': courts['court1_topright'], 'bottomleft': courts['court1_bottomleft'], 'bottomright': courts['court1_bottomright']},
+            {'id': 2, 'topleft': courts['court2_topleft'], 'topright': courts['court2_topright'], 'bottomleft': courts['court2_bottomleft'], 'bottomright': courts['court2_bottomright']},
+            {'id': 3, 'topleft': courts['court3_topleft'], 'topright': courts['court3_topright'], 'bottomleft': courts['court3_bottomleft'], 'bottomright': courts['court3_bottomright']},
+            {'id': 4, 'topleft': courts['court4_topleft'], 'topright': courts['court4_topright'], 'bottomleft': courts['court4_bottomleft'], 'bottomright': courts['court4_bottomright']},
+            {'id': 5, 'topleft': courts['court5_topleft'], 'topright': courts['court5_topright'], 'bottomleft': courts['court5_bottomleft'], 'bottomright': courts['court5_bottomright']},
+            {'id': 6, 'topleft': courts['court6_topleft'], 'topright': courts['court6_topright'], 'bottomleft': courts['court6_bottomleft'], 'bottomright': courts['court6_bottomright']},
+            {'id': 7, 'topleft': courts['court7_topleft'], 'topright': courts['court7_topright'], 'bottomleft': courts['court7_bottomleft'], 'bottomright': courts['court7_bottomright']},
+            {'id': 8, 'topleft': courts['court8_topleft'], 'topright': courts['court8_topright'], 'bottomleft': courts['court8_bottomleft'], 'bottomright': courts['court8_bottomright']},
+            {'id': 9, 'topleft': courts['court9_topleft'], 'topright': courts['court9_topright'], 'bottomleft': courts['court9_bottomleft'], 'bottomright': courts['court9_bottomright']},
+        ]
+        courts = [court for court in all_courts if court['id'] in accessible_courts_ids]
+
+        print(Setting.objects.get(grade=grade, membership_types__name=membership_type))
+        return render(request, 'court.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts, 
+                                              'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status})
     else:
-        form = CourtBookingForm()
-
-    booking_date = request.GET.get('booking_date')
-    time_slot = request.GET.get('time_slot')
-    setting = get_setting(grade, membership_type)
-    accessible_courts_ids = setting.get_accessible_courts_ids(grade, membership_type, booking_date, time_slot)
-    print("Accessible courts:", accessible_courts_ids)
-
-    all_courts = [
-        {'id': 1, 'topleft': courts['court1_topleft'], 'topright': courts['court1_topright'], 'bottomleft': courts['court1_bottomleft'], 'bottomright': courts['court1_bottomright']},
-        {'id': 2, 'topleft': courts['court2_topleft'], 'topright': courts['court2_topright'], 'bottomleft': courts['court2_bottomleft'], 'bottomright': courts['court2_bottomright']},
-        {'id': 3, 'topleft': courts['court3_topleft'], 'topright': courts['court3_topright'], 'bottomleft': courts['court3_bottomleft'], 'bottomright': courts['court3_bottomright']},
-        {'id': 4, 'topleft': courts['court4_topleft'], 'topright': courts['court4_topright'], 'bottomleft': courts['court4_bottomleft'], 'bottomright': courts['court4_bottomright']},
-        {'id': 5, 'topleft': courts['court5_topleft'], 'topright': courts['court5_topright'], 'bottomleft': courts['court5_bottomleft'], 'bottomright': courts['court5_bottomright']},
-        {'id': 6, 'topleft': courts['court6_topleft'], 'topright': courts['court6_topright'], 'bottomleft': courts['court6_bottomleft'], 'bottomright': courts['court6_bottomright']},
-        {'id': 7, 'topleft': courts['court7_topleft'], 'topright': courts['court7_topright'], 'bottomleft': courts['court7_bottomleft'], 'bottomright': courts['court7_bottomright']},
-        {'id': 8, 'topleft': courts['court8_topleft'], 'topright': courts['court8_topright'], 'bottomleft': courts['court8_bottomleft'], 'bottomright': courts['court8_bottomright']},
-        {'id': 9, 'topleft': courts['court9_topleft'], 'topright': courts['court9_topright'], 'bottomleft': courts['court9_bottomleft'], 'bottomright': courts['court9_bottomright']},
-    ]
-    courts = [court for court in all_courts if court['id'] in accessible_courts_ids]
-
-    return render(request, 'court.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts})
+        return redirect('login')
 
 def view_booking(request, booker_name):
-    bookings = CourtBooking.objects.filter(
-        Q(parent__first_name=booker_name.split()[0], parent__last_name=booker_name.split()[1]) |
-        Q(associate__first_name=booker_name.split()[0], associate__last_name=booker_name.split()[1])
-    )
-    return render(request, 'view-bookings.html', {'bookings': bookings})
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        associates = Associate.objects.filter(associated_to=user)   
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        bookings = CourtBooking.objects.filter(
+            Q(parent__first_name=booker_name.split()[0], parent__last_name=booker_name.split()[1]) |
+            Q(associate__first_name=booker_name.split()[0], associate__last_name=booker_name.split()[1])
+        )
+        return render(request, 'view-bookings.html', {'bookings': bookings, 'name': name, 'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade})
+    else:
+        return redirect('login')
     
 def coaching(request):
     return render(request, "blank-pages.html")

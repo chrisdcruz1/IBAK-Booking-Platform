@@ -397,7 +397,7 @@ class Registration(models.Model):
     date_created = models.DateField(default=date.today)
     approve = models.BooleanField(default=False)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)
-    grade = models.CharField(max_length=50, choices=GRADE_CHOICES, default='lower intermediate')
+    grade = models.CharField(max_length=50, choices=GRADE_CHOICES, default='Lower Intermediate')
     expiry = models.CharField(max_length=50, null=True)
     frequency = models.CharField(max_length=50, choices=FREQUENCY_CHOICES, blank=True)
     username = models.CharField(max_length=50, unique=True)
