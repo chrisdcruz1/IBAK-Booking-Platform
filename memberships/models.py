@@ -101,7 +101,7 @@ class Associate(models.Model):
     passport=models.ImageField(upload_to='pics', null=True, blank=True)
     civil_id=models.ImageField(upload_to='pics', null=True, blank=True)
     blood_group=models.CharField(max_length=100, choices=BLOOD_CHOICES, null=True, blank=True)
-    grade = models.CharField(max_length=100, choices=GRADE_CHOICES, null=True, blank=True)
+    grade = models.CharField(max_length=100, choices=GRADE_CHOICES, default='Lower Intermediate')
 
     def name(self):
         return f"{self.first_name} {self.last_name}"
