@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Styles for Court Reservation System -->
+<link rel="stylesheet" href="/static/court-assets/css/reservation-styles.css">
+
+<!-- Main Content Container -->
+<div class="content-wrapper transition">
+    <div class="container-fluid dashboard-container">
+        <div class="header-section">
+            <h1>Court Reservations</h1>
+            <p></p>
+        </div>
+        
+        <!-- Stats Overview Cards -->
+        <div class="row">
+            <!-- Status Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="stats-card">
+                    <div class="stats-card-body">
+                        <div class="row">
+                            <div class="col-4 d-flex align-items-center">
+                                <i class="fas fa-inbox icon-stats bg-primary text-light"></i>
+                            </div>
+                            <div class="col-8">
+                                <p>Status</p>
+                                <h5>{{ status }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Associates Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="stats-card">
+                    <div class="stats-card-body">
+                        <div class="row">
+                            <div class="col-4 d-flex align-items-center">
+                                <i class="fas fa-clipboard-list icon-stats bg-success text-light"></i>
+                            </div>
+                            <div class="col-8">
+                                <p>Associates</p>
+                                <h5>{{ associate_count }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Membership Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="stats-card">
+                    <div class="stats-card-body">
+                        <div class="row">
+                            <div class="col-4 d-flex align-items-center">
+                                <i class="fas fa-chart-bar icon-stats bg-info text-light"></i>
+                            </div>
+                            <div class="col-8">
+                                <p>Current Plan</p>
+                                <h5>{{ membership_type }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grade Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="stats-card">
+                    <div class="stats-card-body">
+                        <div class="row">
+                            <div class="col-4 d-flex align-items-center">
+                                <i class="fas fa-id-card icon-stats bg-warning text-light"></i>
+                            </div>
+                            <div class="col-8">
+                                <p>Grade</p>
+                                <h5>{{ grade }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Form Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="booking-card">
+                    <div class="booking-content">
+                        <div class="booking-card-body">
+                            <h4 class="booking-title">Reservation Details</h4>
+                            <form class="reservation-form" method="post">
+                                {% csrf_token %}
+                                <div class="form-content">
+                                    <div class="form-item">
+                                        <select id="reservation-date" name="booking_date" class="form-input">
+                                            <option value="Inquiry">Reservation Date</option>
+                                            {% for choice in booking_date %}
+                                            <option value="{{ choice.0 }}" {% if form.data.booking_date == choice.1 %}selected{% endif %}>{{ choice.1 }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-item">
+                                        <select id="reservation-time" name="time_slot" class="form-input">
+                                            <option value="Inquiry">Time Slot</option>
+                                            {% for choice in time_slot %}
+                                            <option value="{{ choice.0 }}" {% if form.data.time_slot == choice.1 %}selected{% endif %}>{{ choice.1 }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-actions d-flex justify-content-end">
+                                    <button type="submit" name="action" value="fetch" class="btn-submit me-1">Reserve</button>
+                                    <button type="reset" class="btn-cancel">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Court Selection Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="court-card">
+                    <div class="court-content">
+                        <div id="court-selection">
+                            {% for court in courts %}
+                            <div class="court-selection-item">
+                                <div class="court-quadrants">
+                                    <!-- NW Corner -->
+                                    {% if court.topleft == "Top-left" %}
+                                        <button name="action" value="button_topleft_{{ court.id }}" class="quadrant-btn">
+                                            <img src="/static/court-assets/images/top-left.jpg" style="width:100%">
+                                        </button>
+                                    {% else %}
+                                        <button class="quadrant-btn quadrant-disabled" onclick="return false;">
+                                            <img src="/static/court-assets/images/top-left.jpg" style="width:100%">
+                                        </button>
+                                    {% endif %}
+                                    <span class="quadrant-label northwest">{{ court.topleft }}</span>
+
+                                    <!-- NE Corner -->
+                                    {% if court.topright == "Top-right" %}
+                                        <button name="action" value="button_topright_{{ court.id }}" class="quadrant-btn">
+                                            <img src="/static/court-assets/images/top-right.jpg" style="width:100%">
+                                        </button>
+                                    {% else %}
+                                        <button class="quadrant-btn quadrant-disabled" onclick="return false;">
+                                            <img src="/static/court-assets/images/top-right.jpg" style="width:100%">
+                                        </button>
+                                    {% endif %}
+                                    <span class="quadrant-label northeast">{{ court.topright }}</span>
+
+                                    <!-- SW Corner -->
+                                    {% if court.bottomleft == "Bottom-left" %}
+                                        <button name="action" value="button_bottomleft_{{ court.id }}" class="quadrant-btn">
+                                            <img src="/static/court-assets/images/bottom-left.jpg" style="width:100%">
+                                        </button>
+                                    {% else %}
+                                        <button class="quadrant-btn quadrant-disabled" onclick="return false;">
+                                            <img src="/static/court-assets/images/bottom-left.jpg" style="width:100%">
+                                        </button>
+                                    {% endif %}
+                                    <span class="quadrant-label southwest">{{ court.bottomleft }}</span>
+
+                                    <!-- SE Corner -->
+                                    {% if court.bottomright == "Bottom-right" %}
+                                        <button name="action" value="button_bottomright_{{ court.id }}" class="quadrant-btn">
+                                            <img src="/static/court-assets/images/bottom-right.jpg" style="width:100%">
+                                        </button>
+                                    {% else %}
+                                        <button class="quadrant-btn quadrant-disabled" onclick="return false;">
+                                            <img src="/static/court-assets/images/bottom-right.jpg" style="width:100%">
+                                        </button>
+                                    {% endif %}
+                                    <span class="quadrant-label southeast">{{ court.bottomright }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

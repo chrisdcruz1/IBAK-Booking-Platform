@@ -1,0 +1,284 @@
+@import 'https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap';
+
+* {
+  box-sizing: border-box;
+}
+
+/* Main container styles */
+.content-wrapper {
+  transition: all 0.3s ease;
+}
+
+.dashboard-container {
+  padding: 20px;
+}
+
+.header-section {
+  margin-bottom: 25px;
+}
+
+.header-section h1 {
+  font-weight: 700;
+  color: #333;
+}
+
+/* Stats cards styles */
+.stats-card {
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+  margin-bottom: 20px;
+  transition: transform 0.3s;
+  background-color: #fff;
+}
+
+.stats-card:hover {
+  transform: translateY(-5px);
+}
+
+.stats-card-body {
+  padding: 20px;
+}
+
+.icon-stats {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+/* Booking form styles */
+.booking-card {
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+  background-color: #fff;
+  margin-bottom: 20px;
+}
+
+.booking-content {
+  padding: 10px;
+}
+
+.booking-card-body {
+  padding: 20px;
+}
+
+.booking-title {
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.reservation-form {
+  width: 100%;
+}
+
+.form-content {
+  margin-bottom: 20px;
+}
+
+.form-item {
+  margin-bottom: 15px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+
+.form-input:focus {
+  border-color: #03a561;
+  outline: none;
+}
+
+.btn-submit {
+  background-color: #03a561;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-submit:hover {
+  background-color: #028951;
+}
+
+.btn-cancel {
+  background-color: #f0f0f0;
+  color: #333;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-cancel:hover {
+  background-color: #e0e0e0;
+}
+
+/* Court selection styles */
+.court-card {
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+  background-color: #fff;
+  margin-bottom: 20px;
+}
+
+.court-content {
+  padding: 10px;
+}
+
+#court-selection {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  height: 80vh;
+  min-height: 350px;
+  min-width: 320px;
+  justify-items: center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.court-selection-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 80vh;
+  margin: 0;
+  padding: 0;
+}
+
+.court-quadrants {
+  width: 90vw;
+  height: 70vh;
+  max-width: 100vw;
+  max-height: 80vh;
+  margin: 0 auto;
+  position: relative;
+  transform: rotate(-90deg);
+  transition: transform 0.3s;
+  display: grid;
+  grid-template-areas:
+    "nw ne"
+    "sw se";
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  background: none;
+}
+
+.quadrant-btn {
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  background: none;
+  position: relative;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.quadrant-btn:hover {
+  opacity: 0.8;
+}
+
+.quadrant-disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.quadrant-label {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.quadrant-label.northwest {
+  grid-area: nw;
+  position: absolute;
+  left: 10%;
+  top: 20%;
+  transform: rotate(90deg);
+}
+
+.quadrant-label.northeast {
+  grid-area: ne;
+  position: absolute;
+  right: 10%;
+  top: 20%;
+  transform: rotate(90deg);
+}
+
+.quadrant-label.southwest {
+  grid-area: sw;
+  position: absolute;
+  left: 10%;
+  bottom: 20%;
+  transform: rotate(90deg);
+}
+
+.quadrant-label.southeast {
+  grid-area: se;
+  position: absolute;
+  right: 10%;
+  bottom: 20%;
+  transform: rotate(90deg);
+}
+
+/* Responsive styles */
+@media screen and (max-width: 900px) {
+  #court-selection, .court-selection-item {
+    width: 100vw;
+    height: 70vw;
+    max-width: 100vw;
+    max-height: 70vw;
+  }
+  
+  .court-quadrants {
+    width: 95vw;
+    height: 60vw;
+    max-width: 100vw;
+    max-height: 70vw;
+  }
+  
+  .quadrant-label {
+    font-size: 1rem;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  #court-selection, .court-selection-item {
+    width: 100vw;
+    height: 60vw;
+    max-width: 100vw;
+    max-height: 60vw;
+  }
+  
+  .court-quadrants {
+    width: 99vw;
+    height: 50vw;
+    max-width: 100vw;
+    max-height: 60vw;
+  }
+  
+  .quadrant-label {
+    font-size: 0.9rem;
+  }
+}

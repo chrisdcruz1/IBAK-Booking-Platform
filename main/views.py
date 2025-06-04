@@ -29,6 +29,7 @@ def registration(request, membership_type):
             return redirect(homepage)
         else:
             print("Form errors:", form.errors)
+            
     else:
         form = RegistrationForm()
     return render(request, 'registration.html', {'form': form, 'membership_type': membership_type,'NATIONALITY_CHOICES': Registration.NATIONALITY_CHOICES, 
@@ -393,6 +394,7 @@ def associate_registration(request):
     else:
         form = AssociateRegistrationForm()
     return render(request, "associate-registration.html", {'form': form, 'BLOOD_CHOICES': Associate.BLOOD_CHOICES,'RELATIONSHIP_CHOICES': Associate.RELATIONSHIP_CHOICES})
+
 
 
 
