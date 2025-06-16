@@ -305,7 +305,7 @@ def court_booking(request, booker_name):
 
                 courts = [court for court in all_courts if court['id'] in accessible_courts_ids]
 
-                return render(request, 'court.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts, 
+                return render(request, 'court copy 2.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts, 
                                                       'name': name, 'associate_count': associate_count, 'membership_type': membership_type, 'status': status})
             else:
                 print("Form errors:", form.errors)
@@ -332,7 +332,7 @@ def court_booking(request, booker_name):
         courts = [court for court in all_courts if court['id'] in accessible_courts_ids]
 
         print(Setting.objects.get(grade=grade, membership_types__name=membership_type))
-        return render(request, 'court.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts, 
+        return render(request, 'court copy 2.html', {'form': form, 'time_slot': CourtBooking.SLOT_CHOICES, 'booking_date': booking_date_choices, 'grade': grade, 'courts': courts, 
                                               'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status})
     else:
         return redirect('login')
