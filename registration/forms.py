@@ -19,3 +19,14 @@
 #         self.fields['blood_group'].choices = Registration.BLOOD_CHOICES
 #         self.fields['payment_period'].choices = Registration.PERIOD_CHOICES
 #         self.fields['frequency'].choices = Registration.FREQUENCY_CHOICES
+
+from django import forms
+from .models import Associate
+
+class AssociateRegistrationForm(forms.ModelForm):
+    class Meta:
+        model = Associate
+        fields = '__all__'
+        widgets = {
+            'dob': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+        }

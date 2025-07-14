@@ -1,17 +1,21 @@
-# from django import forms
-# from registration.models import Registration
-# from .models import Associate
+from django.contrib import admin
+from django import forms
+from .models import Coaching, Associate
+from registration.models import Member
 
-# class LoginForm(forms.Form):
-#     username = forms.CharField(max_length=50)
-#     password = forms.CharField(max_length=50, widget=forms.PasswordInput)
+class CoachingAdminForm(forms.ModelForm):
+    class Meta:
+        model = Coaching
+        fields = '__all__'
 
-# class AssociateRegistrationForm(forms.ModelForm):
-#     class Meta:
-#         model = Associate
-#         fields = ('first_name', 'last_name', 'relationship', 'dob', 'profile_pic', 'passport', 'civil_id', 'blood_group')
+    class Media:
+        js = ('admin/js/coaching_autofill.js',)  # You will create this JS file
 
-#     def __init__(self, *args, **kwargs):
-#         super(AssociateRegistrationForm, self).__init__(*args, **kwargs)
-#         self.fields['blood_group'].choices = Associate.BLOOD_CHOICES
-#         self.fields['relationship'].choices = Associate.RELATIONSHIP_CHOICES
+# @admin.register(Coaching)
+class CoachingAdmin(admin.ModelAdmin):
+    form = CoachingAdminForm
+
+    # Optional: To show fields in admin list
+    list_display = ('get_name', 'member', 'associate', 'first_name', 'last_name', 'dob')
+
+# ...register other models as needed...

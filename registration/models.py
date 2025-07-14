@@ -372,7 +372,7 @@ class Registration(models.Model):
         return future_frequencies
 
     FREQUENCY_CHOICES = get_future_frequencies()
-    
+
     first_name=models.CharField(max_length=100)
     last_name=models.CharField(max_length=100)
     nationality=models.CharField(max_length=100, choices=NATIONALITY_CHOICES)
@@ -423,63 +423,6 @@ class Registration(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
     
-    def update_expiry_and_status(self):
-        if self.frequency:
-            today = date.today()
-            current_year = today.year
-            
-            print(f"Updating expiry and status for frequency: {self.frequency}")  # Debugging statement
-            
-            if self.frequency == 'January':
-                self.expiry = f"{current_year}-01-{monthrange(current_year, 1)[1]}"
-            elif self.frequency == 'February':
-                self.expiry = f"{current_year}-02-{monthrange(current_year, 2)[1]}"
-            elif self.frequency == 'March':
-                self.expiry = f"{current_year}-03-{monthrange(current_year, 3)[1]}"
-            elif self.frequency == 'April':
-                self.expiry = f"{current_year}-04-{monthrange(current_year, 4)[1]}"
-            elif self.frequency == 'May':
-                self.expiry = f"{current_year}-05-{monthrange(current_year, 5)[1]}"
-            elif self.frequency == 'June':
-                self.expiry = f"{current_year}-06-{monthrange(current_year, 6)[1]}"
-            elif self.frequency == 'July':
-                self.expiry = f"{current_year}-07-{monthrange(current_year, 7)[1]}"
-            elif self.frequency == 'August':
-                self.expiry = f"{current_year}-08-{monthrange(current_year, 8)[1]}"
-            elif self.frequency == 'September':
-                self.expiry = f"{current_year}-09-{monthrange(current_year, 9)[1]}"
-            elif self.frequency == 'October':
-                self.expiry = f"{current_year}-10-{monthrange(current_year, 10)[1]}"
-            elif self.frequency == 'November':
-                self.expiry = f"{current_year}-11-{monthrange(current_year, 11)[1]}"
-            elif self.frequency == 'December':
-                self.expiry = f"{current_year}-12-{monthrange(current_year, 12)[1]}"
-            elif self.frequency == 'January-March':
-                self.expiry = f"{current_year}-03-{monthrange(current_year, 3)[1]}"
-            elif self.frequency == 'April-June':
-                self.expiry = f"{current_year}-06-{monthrange(current_year, 6)[1]}"
-            elif self.frequency == 'July-September':
-                self.expiry = f"{current_year}-09-{monthrange(current_year, 9)[1]}"
-            elif self.frequency == 'October-December':
-                self.expiry = f"{current_year}-12-{monthrange(current_year, 12)[1]}"
-            elif self.frequency == 'January-June':
-                self.expiry = f"{current_year}-06-{monthrange(current_year, 6)[1]}"
-            elif self.frequency == 'July-December':
-                self.expiry = f"{current_year}-12-{monthrange(current_year, 12)[1]}"
-            elif self.frequency == 'January-December':
-                self.expiry = f"{current_year}-12-{monthrange(current_year, 12)[1]}"
-            
-            # Update status based on expiry
-            expiry_date = date.fromisoformat(self.expiry) if self.expiry else None
-            # expiry_date = datetime.strptime(self.expiry, '%Y-%m-%d').date() if self.expiry else None
-            if expiry_date > today:
-                self.status = 'Active'
-            else:
-                self.status = 'Inactive'
-            
-            print(f"Set expiry to: {self.expiry}")  # Debugging statement
-            print(f"Set status to: {self.status}")  # Debugging statement
-
 class MemberManager(Manager):
     def get_queryset(self):
         return super().get_queryset().filter(approve=True)    

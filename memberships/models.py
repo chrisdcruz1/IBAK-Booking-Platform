@@ -109,4 +109,33 @@ class Associate(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
 
+class Coaching(models.Model):
+    DAY_CHOICES = [
+        ('Sunday', 'Sunday'),
+        ('Monday', 'Monday'),
+        ('Tuesday', 'Tuesday'),
+        ('Wednesday', 'Wednesday'),
+        ('Thursday', 'Thursday'),
+        ('Friday', 'Friday'),
+        ('Saturday', 'Saturday'),
+    ]
+    member = models.ForeignKey(Member, on_delete=models.SET_NULL, null=True, blank=True)
+    associate = models.ForeignKey('Associate', on_delete=models.SET_NULL, null=True, blank=True)
+    # For new registrations
+    first_name = models.CharField(max_length=255, blank=True, null=True)
+    last_name = models.CharField(max_length=255, blank=True, null=True)
+    dob = models.DateField(blank=True, null=True)
+    # coaching-specific fields 
+    grade = models.CharField(max_length=100, choices=DAY_CHOICES)
+
+    def get_name(self):
+        if self.member:
+            return self.member.name()
+        elif self.associate:
+            return self.associate.name()
+        else:
+            return f"{self.first_name} {self.last_name}"
+
+    def __str__(self):
+        return self.get_name()
     

@@ -3,10 +3,10 @@ from .models import *
 
 # Register your models here.
 class MembershipFeeAdmin(admin.ModelAdmin):
-    list_display = ('acknowledgement', 'name', 'membership_type', 'payment_period', 'frequency', 'recieved_date',)
+    list_display = ('name', 'membership_type', 'frequency', 'payment_date',)
     list_filter = ('membership_type',)
     search_fields = ('name',)
-    ordering = ('recieved_date',)
+    ordering = ('payment_date',)
 
 class CoachingFeeAdmin(admin.ModelAdmin):
     list_display = ('acknowledgement', 'name', 'membership_type', 'payment_period', 'frequency', 'recieved_date',)

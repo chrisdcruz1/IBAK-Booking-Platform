@@ -93,9 +93,15 @@
 								<div class="ml-auto">
                                     <a href={% url "view-booking" name %} class="btn btn-primary font-bold" role="button">View Bookings</a>
                                 </div>
-                                <div class="ml-auto">
-                                    <a href={% url "book-court" name %} class="btn btn-primary font-bold" role="button">Book</a>
-                                </div>
+								{% if status == "Active" %}
+									<div class="ml-auto">
+										<a href={% url "book-court" name %} class="btn btn-primary font-bold" role="button">Book</a>
+									</div>
+								{% else %}
+									<div class="ml-auto">
+										<a href="#" class="btn disabled btn-primary">Book</a>
+									</div>
+								{% endif %}
 							</div>
 
 							{% for associate in associates %}
@@ -108,11 +114,17 @@
 										<h5 class="mb-1"><a>{{ associate.name }}</a></h5>
 									</div>
 									<div class="ml-auto">
-										<a href={% url "view-booking" associate.name %} class="btn btn-primary font-bold" role="button">View Bookings</a>
+										<a href={% url 'view-booking' associate.name %} class="btn btn-primary font-bold" role="button">View Bookings</a>
 									</div>
-									<div class="ml-auto">
-										<a href={% url "book-court" associate.name %} class="btn btn-primary font-bold" role="button">Book</a>
-									</div>
+									{% if status == "Active" %}
+										<div class="ml-auto">
+											<a href={% url "book-court" associate.name %} class="btn btn-primary font-bold" role="button">Book</a>
+										</div>
+									{% else %}
+										<div class="ml-auto">
+											<a href="#" class="btn disabled btn-primary">Book</a>
+										</div>
+									{% endif %}
 								</div>
 							{% endfor %}
 							<div class="px-4">

@@ -31,6 +31,19 @@
   <link href="/static/home-assets/css/style.css" rel="stylesheet" />
   <!-- responsive style -->
   <link href="/static/home-assets/css/responsive.css" rel="stylesheet" />
+  <style>
+    .dropdown-menu {
+      background: linear-gradient(130deg, #231a6f, #0f054c) !important;
+    }
+    .dropdown-menu .dropdown-item {
+      color: #fff !important;
+    }
+    .dropdown-menu .dropdown-item:hover, 
+    .dropdown-menu .dropdown-item:focus {
+      background: rgba(255,255,255,0.1) !important;
+      color: #fff !important;
+    }
+  </style>
 
 </head>
 
@@ -73,8 +86,14 @@
               <li class="nav-item">
                 <a class="nav-link" href="">Why Us</a>
               </li>
-              <li class="nav-item">
-                <a class="nav-link" href={% url "registrationpage" %}>Register</a>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="registerDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  Register
+                </a>
+                <div class="dropdown-menu" aria-labelledby="registerDropdown">
+                  <a class="dropdown-item" href="{% url 'registrationpage' %}">Membership Registration</a>
+                  <a class="dropdown-item" href="{% url 'coaching-registration' %}">Coaching Registration</a>
+                </div>
               </li>
               <li class="nav-item">
                 <a class="nav-link" href={% url "login" %}> <i class="fa fa-user" aria-hidden="true"></i> Login</a>

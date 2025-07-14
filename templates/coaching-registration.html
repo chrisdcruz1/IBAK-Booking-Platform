@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coaching Registration</title>
+    <script>
+    function toggleFields() {
+        var userType = document.querySelector('input[name="user_type"]:checked').value;
+        document.getElementById('new-fields').style.display = userType === 'new' ? 'block' : 'none';
+        document.getElementById('existing-fields').style.display = userType === 'existing' ? 'block' : 'none';
+    }
+    window.onload = function() {
+        var radios = document.getElementsByName('user_type');
+        for (var i = 0; i < radios.length; i++) {
+            radios[i].onclick = toggleFields;
+        }
+        toggleFields();
+    }
+    </script>
+</head>
+<body>
+    <h2>Coaching Registration</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.user_type }}
+        <div id="new-fields" style="display:none;">
+            <label>First Name: {{ form.first_name }}</label><br>
+            <label>Last Name: {{ form.last_name }}</label><br>
+            <label>Date of Birth: {{ form.dob }}</label><br>
+        </div>
+        <div id="existing-fields" style="display:none;">
+            <label>Member: {{ form.member }}</label><br>
+            <label>Relationship: {{ form.relationship }}</label><br>
+        </div>
+        <button type="submit">Register</button>
+        {% if form.errors %}
+            <div style="color:red;">{{ form.errors }}</div>
+        {% endif %}
+    </form>
+</body>
+</html>

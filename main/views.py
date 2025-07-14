@@ -3,7 +3,7 @@ from .forms import *
 from django.http import Http404, HttpResponse
 from django.core.exceptions import ObjectDoesNotExist
 from setting.models import *
-from django.db.models import Q
+from django.db.models import Q, F, Value, CharField
 from django.utils import timezone
 from datetime import time, datetime
 from django.core.exceptions import ValidationError
@@ -24,7 +24,6 @@ def registration(request, membership_type):
         if form.is_valid():
             registration = form.save(commit=False)
             registration.membership_type = membership_type
-            registration.update_expiry_and_status()
             registration.save()
             return redirect(homepage)
         else:
@@ -57,6 +56,32 @@ def dashboard(request):
     if 'user_id' in request.session:
         user_id = request.session['user_id']
         user = Registration.objects.get(id=user_id)
+
+        # Frequency check and status update logic
+        frequency = (user.frequency or '').strip().capitalize()
+        today = date.today()
+        current_month = today.month
+        month_map = {
+            'January': 1, 'February': 2, 'March': 3, 'April': 4,
+            'May': 5, 'June': 6, 'July': 7, 'August': 8,
+            'September': 9, 'October': 10, 'November': 11, 'December': 12
+        }
+        is_active = False
+        if frequency in month_map:
+            is_active = (current_month == month_map[frequency])
+        elif '-' in frequency:
+            parts = frequency.split('-')
+            start = month_map.get(parts[0].strip().capitalize())
+            end = month_map.get(parts[1].strip().capitalize())
+            if start and end:
+                if start <= end:
+                    is_active = start <= current_month <= end
+                else:
+                    is_active = current_month >= start or current_month <= end
+        user.status = 'Active' if is_active else 'Inactive'
+        user.save(update_fields=['status'])
+        print(f"Current month: {current_month}, Frequency: '{frequency}', Set status to: {user.status}")\
+        
         associates = Associate.objects.filter(associated_to=user)
         associate_count = associates.count()
         name = user.first_name + ' ' + user.last_name
@@ -191,7 +216,192 @@ def validate_booking_time(booking_time, booking_date):
     except BookingRestriction.DoesNotExist:
         raise ValidationError("Booking restrictions are not set.")
 
+
 def court_booking(request, booker_name):
+    if 'user_id' not in request.session:
+        return redirect('login')
+
+    user_id = request.session['user_id']
+    user = Registration.objects.get(id=user_id)
+    associates = Associate.objects.filter(associated_to=user)
+    associate_count = associates.count()
+    name = f"{user.first_name} {user.last_name}"
+    membership_type = user.membership_type
+    status = user.status
+    grade = user.grade
+
+    # Try to resolve booker as user or associate
+    booker = None
+    is_associate = False
+    try:
+        first_name, last_name = booker_name.split()
+        booker = Registration.objects.get(first_name=first_name, last_name=last_name)
+    except Registration.DoesNotExist:
+        try:
+            booker = Associate.objects.get(first_name=first_name, last_name=last_name)
+            is_associate = True
+            membership_type = booker.associated_to.membership_type
+            grade = booker.grade
+        except Associate.DoesNotExist:
+            return HttpResponse("Error: booker_name is neither a user nor an associate", status=400)
+
+    ist = pytz.timezone('Asia/Kolkata')
+    current_time = datetime.now(ist).time()
+    current_date = datetime.now(ist).date()
+
+    try:
+        validate_booking_time(current_time, current_date)
+    except ValidationError as e:
+        return HttpResponse(str(e), status=400)
+
+    booking_date_choices = get_booking_date_choices()
+    setting = get_setting(grade, membership_type)
+
+    accessible_courts_ids = []
+    selected_court = None
+    booking_names_by_court = {}
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        form = CourtBookingForm(request.POST)
+        if form.is_valid():
+            booking_date = form.cleaned_data.get('booking_date')
+            time_slot = form.cleaned_data.get('time_slot')
+            court_booking = form.save(commit=False)
+            print("court_booking :",court_booking)
+
+            if is_associate:
+                court_booking.associate = booker
+                print("court_booking :",court_booking)
+            else:
+                court_booking.parent = booker
+                print("court_booking :",court_booking)
+
+            if setting:
+                accessible_courts_ids = setting.get_accessible_courts_ids(grade, membership_type, booking_date, time_slot)
+            print("Accessible courts:", accessible_courts_ids)
+
+            if court_booking.check_existing_booking():
+                return HttpResponse("User can only book once a day or on alternate days.", status=400)
+
+            if booking_date and time_slot and accessible_courts_ids:
+                for court_num in accessible_courts_ids:
+                    booking = CourtBooking.objects.filter(
+                        booking_date=booking_date,
+                        time_slot=time_slot,
+                        court_number=str(court_num)
+                    )
+                    names=[]
+                    for x in booking:
+                        name = None
+                        if hasattr(x, "parent") and x.parent:
+                            first = getattr(x.parent, "first_name", "")
+                            last = getattr(x.parent, "last_name", "")
+                            name = f"{first} {last}".strip()
+                        elif hasattr(x, "associate") and x.associate:
+                            first = getattr(x.associate, "first_name", "")
+                            last = getattr(x.associate, "last_name", "")
+                            name = f"{first} {last}".strip()
+                        if name:
+                            names.append(name)
+                    while len(names) < 4:
+                        names.append("Available")
+                    booking_names_by_court[str(court_num)] = names
+                    
+            print("Booking names by court:", booking_names_by_court)
+            
+            if action == 'select_court':
+                selected_court = request.POST.get('court_number')
+                court_booking.court_number = selected_court
+                try:
+                    court_booking.save()
+                    return redirect(bookings)
+                except ValidationError as e:
+                    return HttpResponse(str(e), status=400)
+        else:
+            print("Form errors:", form.errors)
+    else:
+        form = CourtBookingForm()
+
+    return render(request, 'court copy 3.html', {
+        'form': form,
+        'time_slot': CourtBooking.SLOT_CHOICES,
+        'booking_date': booking_date_choices,
+        'grade': grade,
+        'name': name,
+        'associate_count': associate_count,
+        'membership_type': membership_type,
+        'status': status,
+        'accessible_courts_ids': accessible_courts_ids,
+        'booking_names_by_court': booking_names_by_court, 
+    })
+
+def view_booking(request, booker_name):
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        associates = Associate.objects.filter(associated_to=user)   
+        associate_count = associates.count()
+        name = user.first_name + ' ' + user.last_name
+        membership_type = user.membership_type
+        status = user.status
+        grade = user.grade
+        bookings = CourtBooking.objects.filter(
+            Q(parent__first_name=booker_name.split()[0], parent__last_name=booker_name.split()[1]) |
+            Q(associate__first_name=booker_name.split()[0], associate__last_name=booker_name.split()[1])
+        )
+        return render(request, 'view-bookings.html', {'bookings': bookings, 'name': name, 'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade})
+    else:
+        return redirect('login')
+    
+def coaching(request):
+    return render(request, "blank-pages.html")
+
+def coaching_registration(request):
+    return render(request, "coaching-registration.html")
+
+def tournament(request):
+    return render(request, "blank-pages.html")
+
+def profile(request):
+    if 'user_id' in request.session:
+        user_id = request.session['user_id']
+        user = Registration.objects.get(id=user_id)
+        name = user.first_name + ' ' + user.last_name
+        return render(request, "my-profile.html", {'name':name, 'user': user})
+    else:
+        return redirect('login')
+
+def associate_profile(request, associate_name):
+    try:
+        associate = Associate.objects.get(first_name=associate_name)
+    except ObjectDoesNotExist:
+        raise Http404("Associate does not exist")
+    
+    return render(request, "associate-profile.html", {'associate': associate})
+
+def associate_registration(request):
+    if request.method == 'POST':
+        form = AssociateRegistrationForm(request.POST, request.FILES)
+        print("Form data:", request.POST, request.FILES)
+        if form.is_valid():
+            associate = form.save(commit=False)
+            user_id = request.session['user_id']
+            user = Registration.objects.get(id=user_id)
+            associate.associated_to = user  # Set premium_plus to the logged-in user
+            associate.save()
+            return redirect(my_associates)
+        else:
+            print("Form errors:", form.errors)
+    else:
+        form = AssociateRegistrationForm()
+    return render(request, "associate-registration.html", {'form': form, 'BLOOD_CHOICES': Associate.BLOOD_CHOICES,'RELATIONSHIP_CHOICES': Associate.RELATIONSHIP_CHOICES})
+
+
+
+
+
+def court_booking_old(request, booker_name):
     if 'user_id' in request.session:
         user_id = request.session['user_id']
         user = Registration.objects.get(id=user_id)
@@ -336,69 +546,6 @@ def court_booking(request, booker_name):
                                               'name': name,'associate_count': associate_count, 'membership_type': membership_type, 'status': status})
     else:
         return redirect('login')
-
-def view_booking(request, booker_name):
-    if 'user_id' in request.session:
-        user_id = request.session['user_id']
-        user = Registration.objects.get(id=user_id)
-        associates = Associate.objects.filter(associated_to=user)   
-        associate_count = associates.count()
-        name = user.first_name + ' ' + user.last_name
-        membership_type = user.membership_type
-        status = user.status
-        grade = user.grade
-        bookings = CourtBooking.objects.filter(
-            Q(parent__first_name=booker_name.split()[0], parent__last_name=booker_name.split()[1]) |
-            Q(associate__first_name=booker_name.split()[0], associate__last_name=booker_name.split()[1])
-        )
-        return render(request, 'view-bookings.html', {'bookings': bookings, 'name': name, 'associate_count': associate_count, 'membership_type': membership_type, 'status': status, 'grade': grade})
-    else:
-        return redirect('login')
-    
-def coaching(request):
-    return render(request, "blank-pages.html")
-
-def tournament(request):
-    return render(request, "blank-pages.html")
-
-def profile(request):
-    if 'user_id' in request.session:
-        user_id = request.session['user_id']
-        user = Registration.objects.get(id=user_id)
-        name = user.first_name + ' ' + user.last_name
-        return render(request, "my-profile.html", {'name':name, 'user': user})
-    else:
-        return redirect('login')
-
-def associate_profile(request, associate_name):
-    try:
-        associate = Associate.objects.get(first_name=associate_name)
-    except ObjectDoesNotExist:
-        raise Http404("Associate does not exist")
-    
-    return render(request, "associate-profile.html", {'associate': associate})
-
-def associate_registration(request):
-    if request.method == 'POST':
-        form = AssociateRegistrationForm(request.POST, request.FILES)
-        print("Form data:", request.POST, request.FILES)
-        if form.is_valid():
-            associate = form.save(commit=False)
-            user_id = request.session['user_id']
-            user = Registration.objects.get(id=user_id)
-            associate.associated_to = user  # Set premium_plus to the logged-in user
-            associate.save()
-            return redirect(my_associates)
-        else:
-            print("Form errors:", form.errors)
-    else:
-        form = AssociateRegistrationForm()
-    return render(request, "associate-registration.html", {'form': form, 'BLOOD_CHOICES': Associate.BLOOD_CHOICES,'RELATIONSHIP_CHOICES': Associate.RELATIONSHIP_CHOICES})
-
-
-
-
-
 
 
 

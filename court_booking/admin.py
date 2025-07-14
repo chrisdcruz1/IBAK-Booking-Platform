@@ -15,7 +15,7 @@ class CourtBookingAdmin(admin.ModelAdmin):
 
     get_name.short_description = 'Name'
 
-    list_display = ('get_name', 'status', 'court_number', 'side', 'booking_date', 'time_slot',)
+    list_display = ('get_name', 'status', 'court_number', 'booking_date', 'time_slot',)
     list_filter = ('court_number',)
     search_fields = ('parent', 'associate',)
     # ordering = ('booking_date',)

@@ -18,12 +18,12 @@ class CourtBooking(models.Model):
         ('9', '9'),
     ]
 
-    SIDE_CHOICES = [
-        ('Top-left', 'Top-left'),
-        ('Top-right', 'Top-right'),
-        ('Bottom-left', 'Bottom-left'),
-        ('Bottom-right', 'Bottom-right'),
-    ]
+    # SIDE_CHOICES = [
+    #     ('Top-left', 'Top-left'),
+    #     ('Top-right', 'Top-right'),
+    #     ('Bottom-left', 'Bottom-left'),
+    #     ('Bottom-right', 'Bottom-right'),
+    # ]
 
     STATUS_CHOICES = [
         ('Active', 'Active'),
@@ -45,16 +45,23 @@ class CourtBooking(models.Model):
     booking_date = models.CharField(max_length=20)
     time_slot = models.CharField(max_length=255, choices=SLOT_CHOICES, null=True)
     court_number = models.CharField(max_length=100, choices=COURT_CHOICES, null=True, blank=True)
-    side = models.CharField(max_length=100, choices=SIDE_CHOICES, null=True, blank=True)
+    # side = models.CharField(max_length=100, choices=SIDE_CHOICES, null=True, blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Active', null=True, blank=True)
 
     def __str__(self):
-        if self.parent:
-            return str(self.parent)
-        elif self.associate:
-            return str(self.associate)
+        # if self.parent:
+        #     return str(self.parent)
+        # elif self.associate:
+        #     return str(self.associate)
+        # else:
+        #     return "No name selected"
+        if hasattr(self, "parent") and self.parent:
+            name = self.parent.name() if callable(self.parent.name) else self.parent.name
+        elif hasattr(self, "associate") and self.associate:
+            name = self.associate.name() if callable(self.associate.name) else self.associate.name
         else:
-            return "No name selected"
+            name = "Unknown"
+        return f"{name} (Court {self.court_number})"
 
     @property
     def name(self):
@@ -80,9 +87,23 @@ class CourtBooking(models.Model):
                 booking_date__in=[self.booking_date, previous_date.strftime('%d-%m-%Y')]
             ).exists()
         return False
+    
+    def clean(self):
+        # Count existing bookings for this court, slot, and date
+        count = CourtBooking.objects.filter(
+            court_number=self.court_number,
+            time_slot=self.time_slot,
+            booking_date=self.booking_date
+        ).count()
+        # If this is a new booking (no pk yet), or changing to a new slot
+        if not self.pk or CourtBooking.objects.get(pk=self.pk).court_number != self.court_number:
+            if count >= 4:
+                raise ValidationError("Maximum 4 bookings allowed per court, time slot, and date.")
 
-    class Meta:
-        unique_together = ('court_number', 'time_slot', 'booking_date', 'side')
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
 
 
 

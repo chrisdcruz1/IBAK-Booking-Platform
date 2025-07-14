@@ -41,17 +41,13 @@ class MembershipFee(models.Model):
         ('Guest', 'Guest'),
     ]
 
-    acknowledgement = models.CharField(max_length=255)
-    recieved_date= models.DateField(default=date.today)
     name = models.ForeignKey(Member, on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    payment_date = models.DateField(default=date.today)
+    acknowledgement = models.CharField(max_length=255)
     receiver_name = models.CharField(max_length=100, null=True)
-    membership_id = models.CharField(max_length=100, null=True)
     membership_type = models.CharField(max_length=255, choices=MEMBERSHIP_CHOICES, null=True)
-    payment_period = models.CharField(max_length=255, choices=PERIOD_CHOICES, null=True)
-    year = models.DateField(default=datetime.now().year)
     frequency = models.CharField(max_length=255, choices=FREQUENCY_CHOICES, null=True)
-    expiry = models.CharField(max_length=50, null=True)
-    approve = models.BooleanField(default=False)
 
     def __str__(self):
         return str(self.name) 

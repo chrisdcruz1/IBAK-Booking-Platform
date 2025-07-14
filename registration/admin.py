@@ -3,13 +3,13 @@ from registration.models import *
 from memberships.models import Member
 
 # Register your models here.
-        
+
 class RegistrationAdmin(admin.ModelAdmin):
-    list_display = ('first_name', 'last_name', 'nationality', 'area', 'gender', 'dob', 'approve')
+    list_display = ('id','first_name', 'last_name', 'nationality', 'area', 'gender', 'dob', 'approve')
     list_filter = ('nationality', 'area', 'gender', 'approve')
     search_fields = ('first_name', 'last_name', 'email_primary', 'email_alternate')
     ordering = ('approve','date_created',)
-    actions = ['approve_registration']
+    actions = ['approve_registration'] 
     fieldsets = (
         ('Personal Information', {
             'fields': ('first_name', 'last_name', 'nationality', 'area', 'gender', 'dob', 'occupation', 'address', 'profile_pic', 'passport', 'civil_id')
@@ -28,8 +28,9 @@ class RegistrationAdmin(admin.ModelAdmin):
         }),
     )
 
+
 class MemberAdmin(admin.ModelAdmin):
-    list_display = ('first_name', 'last_name', 'nationality', 'area', 'gender', 'membership_type')
+    list_display = ('id','first_name', 'last_name', 'nationality', 'area', 'gender', 'membership_type')
     list_filter = ('nationality', 'area', 'gender')
     search_fields = ('first_name', 'last_name', 'email_primary', 'email_alternate')
     fieldsets = (
