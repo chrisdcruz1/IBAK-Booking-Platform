@@ -12,6 +12,7 @@ import pytz
 
 # Create your views here.
 def homepage(request):
+
     return render(request,"home.html")
 
 def registrationpage(request):
@@ -27,8 +28,7 @@ def registration(request, membership_type):
             registration.save()
             return redirect(homepage)
         else:
-            print("Form errors:", form.errors)
-            
+            print("Form errors:", form.errors)           
     else:
         form = RegistrationForm()
     return render(request, 'registration.html', {'form': form, 'membership_type': membership_type,'NATIONALITY_CHOICES': Registration.NATIONALITY_CHOICES, 
