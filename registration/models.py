@@ -2,9 +2,11 @@ from django.db import models
 from datetime import date
 from datetime import datetime
 from django.db.models.manager import Manager
+from django.utils import timezone
 from calendar import monthrange
 import random
 import string
+from calendar import month_abbr, month_name
 # Create your models here.
     
 class Registration(models.Model):
@@ -335,44 +337,6 @@ class Registration(models.Model):
         ('Professional', 'Professional'),
     ]
 
-    def get_future_frequencies():
-        current_month = datetime.now().month
-        frequencies = [
-            ('January', 'January'),
-            ('February', 'February'),
-            ('March', 'March'),
-            ('April', 'April'),
-            ('May', 'May'),
-            ('June', 'June'),
-            ('July', 'July'),
-            ('August', 'August'),
-            ('September', 'September'),
-            ('October', 'October'),
-            ('November', 'November'),
-            ('December', 'December'),
-            ('January-March', 'January-March'),
-            ('April-June', 'April-June'),
-            ('July-September', 'July-September'),
-            ('October-December', 'October-December'),
-            ('January-June', 'January-June'),
-            ('July-December', 'July-December'),
-            ('January-December', 'January-December')
-        ]
-        future_frequencies = []
-        for freq in frequencies:
-            if '-' in freq[0]:
-                months = freq[0].split('-')
-                start_month = datetime.strptime(months[0], '%B').month
-                if start_month >= current_month:
-                    future_frequencies.append(freq)
-            else:
-                month = datetime.strptime(freq[0], '%B').month
-                if month >= current_month:
-                    future_frequencies.append(freq)
-        return future_frequencies
-
-    FREQUENCY_CHOICES = get_future_frequencies()
-
     first_name=models.CharField(max_length=100)
     last_name=models.CharField(max_length=100)
     nationality=models.CharField(max_length=100, choices=NATIONALITY_CHOICES)
@@ -399,7 +363,7 @@ class Registration(models.Model):
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)
     grade = models.CharField(max_length=50, choices=GRADE_CHOICES, default='Lower Intermediate')
     expiry = models.CharField(max_length=50, null=True)
-    frequency = models.CharField(max_length=50, choices=FREQUENCY_CHOICES, blank=True)
+    frequency = models.CharField(max_length=50, blank=True)
     username = models.CharField(max_length=50, unique=True)
     password = models.CharField(max_length=50, blank=True)
 
@@ -408,6 +372,8 @@ class Registration(models.Model):
             self.username = self.generate_random_username()
         if not self.password:
             self.password = self.generate_random_password()
+        if not self.frequency:
+            self.frequency = self.frequency_choices()
         super().save(*args, **kwargs)
 
     def generate_random_username(self):
@@ -416,6 +382,28 @@ class Registration(models.Model):
 
     def generate_random_password(self):
         return ''.join(random.choices(string.ascii_letters + string.digits, k=12))
+    
+    def frequency_choices(self, now=None, abbreviate=True):
+        if now is None:
+            now = timezone.now()
+
+        start = now.month
+        def month(n):
+            return month_abbr[n] if abbreviate else month_name[n]
+
+        pp = self.payment_period
+        if pp == 'Monthly':
+            return month(start)
+        if pp == 'Quaterly':
+            end = ((start - 1 + 2) % 12) + 1
+            return f"{month(start)}-{month(end)}"
+        if pp == 'Half Yearly':
+            end = ((start - 1 + 5) % 12) + 1
+            return f"{month(start)}-{month(end)}"
+        if pp == 'Annualy':
+            end = ((start - 1 + 11) % 12) + 1
+            return f"{month(start)}-{month(end)}"
+        return ''
 
     def name(self):
         return f"{self.first_name} {self.last_name}"
@@ -439,3 +427,6 @@ class Member(Registration):
     class Meta:
         proxy = True
 
+from django.contrib.auth import get_user_model
+from django.db.models.signals import post_save
+from django.dispatch import receiver

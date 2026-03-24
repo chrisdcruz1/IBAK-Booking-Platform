@@ -6,9 +6,26 @@ from setting.models import *
 from django.db.models import Q, F, Value, CharField
 from django.utils import timezone
 from datetime import time, datetime
+from calendar import month_abbr, month_name
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 import pytz
+
+
+def _month_label_to_num(label):
+    """Match labels from Registration.frequency_choices (month_abbr or month_name)."""
+    label = (label or '').strip()
+    if not label:
+        return None
+    low = label.lower()
+    for i in range(1, 13):
+        if month_abbr[i].lower() == low:
+            return i
+    for i in range(1, 13):
+        if month_name[i].lower() == low:
+            return i
+    return None
+
 
 # Create your views here.
 def homepage(request):
@@ -25,6 +42,8 @@ def registration(request, membership_type):
         if form.is_valid():
             registration = form.save(commit=False)
             registration.membership_type = membership_type
+            # registration.frequency = frequency_choices(registration.payment_period)
+            # print("registration.frequency :",registration.frequency)
             registration.save()
             return redirect(homepage)
         else:
@@ -34,7 +53,7 @@ def registration(request, membership_type):
     return render(request, 'registration.html', {'form': form, 'membership_type': membership_type,'NATIONALITY_CHOICES': Registration.NATIONALITY_CHOICES, 
                                                  'AREA_CHOICES': Registration.AREA_CHOICES, 'GENDER_CHOICES': Registration.GENDER_CHOICES, 
                                                  'BLOOD_CHOICES': Registration.BLOOD_CHOICES, 'PERIOD_CHOICES': Registration.PERIOD_CHOICES, 
-                                                 'FREQUENCY_CHOICES': Registration.FREQUENCY_CHOICES})
+                                                 })
 
 def login(request):
     if request.method == 'POST':
@@ -56,31 +75,28 @@ def dashboard(request):
     if 'user_id' in request.session:
         user_id = request.session['user_id']
         user = Registration.objects.get(id=user_id)
-
-        # Frequency check and status update logic
-        frequency = (user.frequency or '').strip().capitalize()
-        today = date.today()
-        current_month = today.month
-        month_map = {
-            'January': 1, 'February': 2, 'March': 3, 'April': 4,
-            'May': 5, 'June': 6, 'July': 7, 'August': 8,
-            'September': 9, 'October': 10, 'November': 11, 'December': 12
-        }
+####################################################################update status logic###################################################################
+        # Frequency check matches Registration.frequency_choices (abbrev or full month names, ranges with wrap)
+        frequency = (user.frequency or '').strip()
+        current_month = timezone.now().date().month
         is_active = False
-        if frequency in month_map:
-            is_active = (current_month == month_map[frequency])
-        elif '-' in frequency:
-            parts = frequency.split('-')
-            start = month_map.get(parts[0].strip().capitalize())
-            end = month_map.get(parts[1].strip().capitalize())
-            if start and end:
-                if start <= end:
-                    is_active = start <= current_month <= end
-                else:
-                    is_active = current_month >= start or current_month <= end
+        if frequency:
+            if '-' in frequency:
+                parts = frequency.split('-', 1)
+                start = _month_label_to_num(parts[0])
+                end = _month_label_to_num(parts[1])
+                if start and end:
+                    if start <= end:
+                        is_active = start <= current_month <= end
+                    else:
+                        is_active = current_month >= start or current_month <= end
+            else:
+                m = _month_label_to_num(frequency)
+                if m:
+                    is_active = current_month == m
         user.status = 'Active' if is_active else 'Inactive'
         user.save(update_fields=['status'])
-        print(f"Current month: {current_month}, Frequency: '{frequency}', Set status to: {user.status}")\
+        print(f"Current month: {current_month}, Frequency: '{frequency}', Set status to: {user.status}")
         
         associates = Associate.objects.filter(associated_to=user)
         associate_count = associates.count()

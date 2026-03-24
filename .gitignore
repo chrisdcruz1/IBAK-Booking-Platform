@@ -13,6 +13,8 @@ __pycache__/
 # Static and media files
 staticfiles/
 media/
+templates-extra/
+old_codes.py
 
 # IDE/Editor settings
 .vscode/
@@ -26,3 +28,4 @@ Thumbs.db
 
 # .gitignore
 .env
+

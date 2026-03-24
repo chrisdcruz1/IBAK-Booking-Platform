@@ -10,7 +10,7 @@ class RegistrationForm(forms.ModelForm):
         fields = ('first_name','last_name','nationality','area','gender','dob','address',
                   'blood_group','occupation','civil_id_number','passport_number','profile_pic',
                   'civil_id','passport','email_primary','email_alternate','mobile_number',
-                  'mobile_number_alternate','payment_period','frequency'
+                  'mobile_number_alternate','payment_period'
                 )
     def __init__(self, *args, **kwargs):
         super(RegistrationForm, self).__init__(*args, **kwargs)
@@ -19,7 +19,6 @@ class RegistrationForm(forms.ModelForm):
         self.fields['gender'].choices = Registration.GENDER_CHOICES
         self.fields['blood_group'].choices = Registration.BLOOD_CHOICES
         self.fields['payment_period'].choices = Registration.PERIOD_CHOICES
-        self.fields['frequency'].choices = Registration.FREQUENCY_CHOICES
 
 class LoginForm(forms.Form):
     username = forms.CharField(max_length=50)
